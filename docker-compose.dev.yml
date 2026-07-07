@@ -1,0 +1,34 @@
+version: "3.9"
+
+# Development override.
+# Usage: docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+
+services:
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    volumes:
+      - .:/app
+    environment:
+      APP_ENV: development
+      DEBUG: "true"
+
+  celery_worker:
+    volumes:
+      - .:/app
+    environment:
+      APP_ENV: development
+
+  celery_beat:
+    volumes:
+      - .:/app
+    environment:
+      APP_ENV: development
+
+  # nginx is not needed in dev — access the app directly on :8000
+  nginx:
+    profiles:
+      - donotstart
